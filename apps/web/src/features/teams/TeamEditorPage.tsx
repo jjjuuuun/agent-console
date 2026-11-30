@@ -230,6 +230,7 @@ function TeamEditor({ id, basePath }: { id: string; basePath: string }) {
   const nodeTypeList = useLocalizedTypes(nodeTypes.data ?? NONE, "node");
   const edgeTypeList = useLocalizedTypes(edgeTypes.data ?? NONE, "edge");
   const translateServer = useServerTranslate();
+  const strategyList = useMemo(() => (strategies.data ?? NONE).map((d) => ({ ...d, title: translateServer(d.title), ...(typeof d.description === "string" ? { description: translateServer(d.description) } : {}) })), [strategies.data, translateServer]);
   const issueMessage = useIssueMessage();
   // 리소스 종류 이름·설명도 서버 원문이라 화면 언어로 옮긴다
   const resourceTypeList = useMemo(
@@ -269,7 +270,7 @@ function TeamEditor({ id, basePath }: { id: string; basePath: string }) {
     graph: draft,
     nodeTypes: nodeTypeList,
     edgeTypes: edgeTypeList,
-    strategies: strategies.data ?? NONE,
+    strategies: strategyList,
     workspace: workspace.data?.value,
     summaries: graphList.data,
     kindTitles,
@@ -507,7 +508,7 @@ function TeamEditor({ id, basePath }: { id: string; basePath: string }) {
     resources: resources.data ?? [],
     resourceTypes: resourceTypeList,
     interactionKinds: interactionKinds.data ?? [],
-    strategies: strategies.data ?? [],
+    strategies: strategyList,
     strategiesStatus: { loading: strategies.isLoading, error: strategies.isError, onRetry: () => void strategies.refetch() },
     workspace: workspace.data?.value,
     issues: validation.issues,
@@ -877,7 +878,7 @@ function TeamEditor({ id, basePath }: { id: string; basePath: string }) {
                   nodeAnnotations={delegation.nodeAnnotations}
                   bindSummaries={delegation.bindSummaries}
                   nodeAvatars={nodeAvatars}
-                  delegationStrategies={strategies.data ?? NONE}
+                  delegationStrategies={strategyList}
                   edgeStrategyIds={delegation.edgeStrategyIds}
                   renderIcon={delegation.renderIcon}
                   onConnectRejected={(info) => {
@@ -904,7 +905,7 @@ function TeamEditor({ id, basePath }: { id: string; basePath: string }) {
                       <EdgeLegend
                         edges={(draft.edges ?? []) as readonly { id: string; kind: string; config?: Record<string, unknown> | undefined }[]}
                         edgeTypes={edgeTypeList}
-                        strategies={strategies.data ?? NONE}
+                        strategies={strategyList}
                         renderIcon={delegation.renderIcon}
                         onRetry={() => { void edgeTypes.refetch(); void strategies.refetch(); }}
                       />

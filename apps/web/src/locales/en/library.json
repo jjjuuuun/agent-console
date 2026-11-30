@@ -72,6 +72,10 @@
   "agentForm": {
     "customModel": "Enter manually",
     "modelsFailed": "Couldn't fetch the model list. You can enter one manually.",
+    "noBackend": "Choose an execution backend to fetch your account's models.",
+    "chooseBackend": "Choose backend",
+    "inheritBackendOnly": "Inherited: {name}",
+    "inheritBackend": "Inherited: {name} (from {layer})",
     "addTag": "Add item",
     "removeTag": "Remove {tag}"
   },

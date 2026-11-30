@@ -167,6 +167,8 @@
     "모델을 부르지 않아 비용이 들지 않습니다.": "No model is called, so there's no cost.",
     "테스트용": "For testing",
     "준비됨 (인증 필요 없음)": "Ready (no sign-in needed)",
+    "준비됨": "Ready",
+    "연결됨 (모델을 부르지 않음)": "Connected (no model call)",
     "다시 로그인": "Sign in again",
     "로그아웃(연결 해제)": "Sign out (disconnect)",
     "체험용 대본 로그인입니다(실제 계정·파일을 쓰지 않음).": "A scripted demo sign-in (no real account or files are used).",

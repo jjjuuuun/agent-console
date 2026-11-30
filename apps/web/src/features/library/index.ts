@@ -2,6 +2,7 @@
 import "./library.css";
 export { ActionMenu, type ActionMenuHandle } from "./ActionMenu";
 export { Avatar } from "./Avatar";
+export { useFocusRequest } from "./useFocusRequest";
 export { MODEL_WIDGET, ModelWidget, useModelFieldOptions, type ModelOptions } from "./ModelWidget";
 export { AVATAR_COLOR_TOKENS, nodeAvatarsOf, readAvatarUi, resolveAvatar, resolveAvatarColor, withAvatarUi, type AvatarSpec } from "./avatarSpec";
 export { DefinitionIdField, useDefinitionId, type DefinitionId } from "./DefinitionIdField";

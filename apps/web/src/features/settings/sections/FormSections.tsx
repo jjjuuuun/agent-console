@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { contractsSchema, getContractSchema, type WorkspaceSettings } from "@agent-console/contracts";
 import type { FormError } from "@agent-console/schema-form";
 import { Banner, Button } from "@agent-console/ui";
@@ -11,7 +11,8 @@ import { agentSchemaForBackend, buildAgentDefaultsUi, useUserSettingsText } from
 import { LayerForm } from "../LayerForm";
 import { UserSettingsForm } from "../UserSettingsForm";
 import { BackendReadinessSection } from "../../backendReadiness";
-import { MODEL_WIDGET, ModelWidget, useModelFieldOptions } from "../../library";
+import { MODEL_WIDGET, ModelWidget, useFocusRequest, useModelFieldOptions } from "../../library";
+import { useDefaultBackendSlots } from "../../backendConnect";
 import { setAt } from "../../../lib/jsonPointer";
 import { useBackends, useDelegationStrategies, useEdgeTypes, useMergeStrategies, useResourceList, useResourceTypes } from "../settingsData";
 import type { SchemaNode } from "../../../lib/schemaTools";
@@ -52,7 +53,7 @@ export function CommonSection({ value, onChange, errors, disabled, focusPath }: 
   const backends = useBackends();
   const resources = useResourceList();
   const types = useResourceTypes();
-  const defaults = (value.agent_defaults ?? {}) as Record<string, unknown>;
+  const defaults = useMemo(() => (value.agent_defaults ?? {}) as Record<string, unknown>, [value.agent_defaults]);
   const backendId = typeof defaults["backend"] === "string" ? (defaults["backend"] as string) : null;
   const schema = useMemo(() => agentSchemaForBackend(getContractSchema("AgentDefaults") as SchemaNode, backends.data ?? [], backendId), [backends.data, backendId]);
   const modes = useMemo(() => {
@@ -60,7 +61,12 @@ export function CommonSection({ value, onChange, errors, disabled, focusPath }: 
     return def === undefined ? [] : enumValues(def, contractsSchema);
   }, []);
   const attachmentErrors = useMemo(() => attachmentErrorsAt(errors, "/resources"), [errors]);
-  const modelOptions = useModelFieldOptions(backendId);
+  const focus = useFocusRequest(focusPath);
+  const chooseBackend = useCallback(() => focus.request("/backend"), [focus]);
+  const modelOptions = useModelFieldOptions(backendId, chooseBackend);
+  // 설정 화면은 초안을 편집하므로 단추는 저장하지 않고 초안의 기본 백엔드 칸만 채운다(저장은 화면의 저장 단추).
+  const pickDefault = useCallback((id: string) => onChange({ ...value, agent_defaults: { ...defaults, backend: id } as WorkspaceSettings["agent_defaults"] }), [onChange, value, defaults]);
+  const slots = useDefaultBackendSlots(backendId ?? undefined, pickDefault);
   const ui = useMemo(() => {
     const base = buildAgentDefaultsUi(schema, { backends: backends.data ?? [], resources: resources.data ?? [], resourceTypes: types.data ?? [], attachmentModes: modes, layerLabel: m.settings.layerCommon, backendEmptyLabel: m.settings.backendUnset, attachmentErrors }, text);
     const props = (schema["properties"] ?? {}) as Record<string, unknown>;
@@ -75,12 +81,12 @@ export function CommonSection({ value, onChange, errors, disabled, focusPath }: 
         {m.settings.editingLayer}: <strong>{m.settings.layerCommon}</strong>
       </p>
       {backends.data !== undefined && backends.data.length === 0 ? <Banner tone="warning">{m.settings.backendNone}</Banner> : <p className="app-muted">{m.settings.backendUnsetNote}</p>}
-      <BackendReadinessSection backends={backends.data ?? []} />
+      <BackendReadinessSection backends={backends.data ?? []} titleExtra={slots.titleExtra} extra={slots.extra} />
       <LayerForm
         schema={schema}
         uiSchema={ui}
         value={defaults}
-        {...(focusPath ? { focusPath } : {})}
+        {...(focus.focusPath ? { focusPath: focus.focusPath } : {})}
         onChange={(next) => onChange({ ...value, agent_defaults: next as WorkspaceSettings["agent_defaults"] })}
         layers={layers}
         editLayerId={COMMON_LAYER_ID}

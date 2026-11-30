@@ -17,6 +17,10 @@
     "off": "백엔드 상태 기능이 꺼져 있습니다."
   },
   "default": "기본",
+  "useDefault": "이 백엔드를 기본 실행 백엔드로 쓰기",
+  "useDefaultNote": "기본 실행 백엔드가 아직 없습니다. 눌러야 지정되며 자동으로 바꾸지 않습니다.",
+  "defaultSaved": "기본 실행 백엔드를 지정했습니다.",
+  "defaultSaveFailed": "기본 실행 백엔드를 저장하지 못했습니다.",
   "defaultTip": "공통 설정의 기본 백엔드입니다.",
   "moreInSettings": "설정에서 자세히",
   "models": {

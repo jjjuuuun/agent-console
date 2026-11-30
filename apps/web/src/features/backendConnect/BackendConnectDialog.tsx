@@ -5,6 +5,7 @@ import type { BackendDescriptor } from "@agent-console/contracts";
 import { useAppMessages } from "../../app/appMessages";
 import { BackendReadinessSection } from "../backendReadiness";
 import { useBackendConnectMessages } from "./messages";
+import { useDefaultBackendSlots } from "./useDefaultBackendSlots";
 import "./backendConnect.css";
 
 export interface BackendConnectDialogProps {
@@ -33,6 +34,7 @@ export interface BackendConnectDialogProps {
 export function BackendConnectDialog({ open, onClose, backends, defaultBackendId, focusBackend, loading = false, off = false, settingsHref, footer }: BackendConnectDialogProps) {
   const m = useBackendConnectMessages();
   const app = useAppMessages();
+  const slots = useDefaultBackendSlots(defaultBackendId);
   return (
     <Dialog
       open={open}
@@ -67,7 +69,8 @@ export function BackendConnectDialog({ open, onClose, backends, defaultBackendId
                 backends={backends}
                 heading="hidden"
                 defaultBackendId={focusBackend ?? defaultBackendId}
-                titleExtra={(b) => (b.id === defaultBackendId ? <span className="app-bc-default" title={m.defaultTip}>{m.default}</span> : null)}
+                titleExtra={slots.titleExtra}
+                extra={slots.extra}
                 {...(footer === undefined ? {} : { footer })}
               />
             )}

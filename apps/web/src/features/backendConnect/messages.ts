@@ -17,6 +17,10 @@ export const createBackendConnectMessages = (t: Translate) => ({
   command: { title: t("command.title"), keywords: t("command.keywords"), hint: (tone: string) => t("command.hint", { tone }) },
   dialog: { title: t("dialog.title"), lead: t("dialog.lead"), loading: t("dialog.loading"), off: t("dialog.off") },
   default: t("default"),
+  useDefault: t("useDefault"),
+  useDefaultNote: t("useDefaultNote"),
+  defaultSaved: t("defaultSaved"),
+  defaultSaveFailed: t("defaultSaveFailed"),
   defaultTip: t("defaultTip"),
   moreInSettings: t("moreInSettings"),
   models: {

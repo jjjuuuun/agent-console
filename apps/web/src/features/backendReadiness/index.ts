@@ -1,7 +1,7 @@
 export { BackendReadinessCard } from "./BackendReadinessCard";
 export type { BackendReadinessCardProps } from "./BackendReadinessCard";
 export { BACKEND_READINESS_ANCHOR, BackendReadinessSection } from "./BackendReadinessSection";
-export type { BackendReadinessSectionProps } from "./BackendReadinessSection";
+export type { BackendReadinessSectionProps, CardState } from "./BackendReadinessSection";
 export { readinessShownBackends } from "./shown";
 export { BackendStatusChip } from "./BackendStatusChip";
 export { BackendProbeButton } from "./BackendProbeButton";

@@ -50,3 +50,7 @@
   .app-bc-default { border: 1px solid ButtonText; background: Canvas; }
 }
 .app-bc-skeleton { height: calc(var(--ac-space-4) * 6); }
+
+/* 기본 실행 백엔드 지정 단추 줄 */
+.app-bc-usedefault { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ac-space-2); margin-top: var(--ac-space-2); }
+.app-bc-usedefault-note { font-size: var(--ac-text-xs); line-height: var(--ac-lh-xs); }

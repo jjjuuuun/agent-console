@@ -17,6 +17,10 @@
     "off": "The backend status feature is turned off."
   },
   "default": "Default",
+  "useDefault": "Use as default backend",
+  "useDefaultNote": "No default backend is set yet. Nothing changes until you click this.",
+  "defaultSaved": "Set the default backend.",
+  "defaultSaveFailed": "Couldn't save the default backend.",
   "defaultTip": "This is the default backend in common settings.",
   "moreInSettings": "More in Settings",
   "models": {

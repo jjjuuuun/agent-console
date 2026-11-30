@@ -76,6 +76,10 @@ export function createLibraryMessages(t: Translate) {
     agentForm: {
       customModel: t("agentForm.customModel"),
       modelsFailed: t("agentForm.modelsFailed"),
+      noBackend: t("agentForm.noBackend"),
+      chooseBackend: t("agentForm.chooseBackend"),
+      inheritBackendOnly: (name: string) => t("agentForm.inheritBackendOnly", { name }),
+      inheritBackend: (name: string, layer: string) => t("agentForm.inheritBackend", { name, layer }),
       addTag: t("agentForm.addTag"),
       removeTag: (tag: string) => t("agentForm.removeTag", { tag }),
     },

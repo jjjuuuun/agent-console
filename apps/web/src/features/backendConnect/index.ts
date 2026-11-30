@@ -9,6 +9,8 @@ export type { BackendConnectDialogProps } from "./BackendConnectDialog";
 export { BackendConnectIcon, badgeStatus } from "./BackendConnectBadge";
 export { BackendConnectContext, useBackendConnectSummary, useOpenBackendConnect, useBackendConnectPhase } from "./context";
 export type { BackendConnectPhase, BackendConnectSummary, BackendConnectValue, OpenBackendConnect, OpenBackendConnectOptions } from "./context";
+export { useDefaultBackendSlots, isCardReady } from "./useDefaultBackendSlots";
+export type { DefaultBackendSlots } from "./useDefaultBackendSlots";
 export { pickBackendTone } from "./pickBackendTone";
 export type { BackendConnectTone, PickToneInput, PickedTone } from "./pickBackendTone";
 export { createBackendConnectMessages, useBackendConnectMessages } from "./messages";

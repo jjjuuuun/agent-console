@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useServerTranslate } from "../../i18n/useServerTranslate";
 import { useUiLibMessages } from "../../i18n";
 import type { Graph, NodeSpec } from "@agent-console/contracts";
 import { Banner, Button, ChipRow, Tabs } from "@agent-console/ui";
@@ -129,6 +130,7 @@ function SettingsTab({ ctx }: { ctx: TeamPanelContext }) {
   const keys = TEAM_KEYS;
   const edgeTypes = useEdgeTypes();
   const strategies = useMergeStrategies();
+  const tr = useServerTranslate();
   const settings = (ctx.graph.settings ?? {}) as Record<string, unknown>;
   const common = (ctx.workspace ?? {}) as Record<string, unknown>;
   // 공통 값은 "이 층 아래 층"이라 상속으로 보인다. 출처는 모두 공통 층.
@@ -146,11 +148,11 @@ function SettingsTab({ ctx }: { ctx: TeamPanelContext }) {
   const backendId = typeof settings["backend"] === "string" ? (settings["backend"] as string) : typeof commonAgent["backend"] === "string" ? (commonAgent["backend"] as string) : null;
   const mergeOptions = useMemo(
     () => ({
-      edgeKinds: (edgeTypes.data ?? []).map((e) => ({ value: e.id, label: e.title })),
+      edgeKinds: (edgeTypes.data ?? []).map((e) => ({ value: e.id, label: tr(e.title) })),
       mergeStrategies: strategies.data ?? [],
       mergeSchema: getContractSchema("AgentSettings") as SchemaNode,
     }),
-    [edgeTypes.data, strategies.data],
+    [edgeTypes.data, strategies.data, tr],
   );
   const setAgent = (next: Record<string, unknown>) => ctx.onGraphChange(withSettings(ctx.graph, replaceKeys(ctx.graph.settings, keys.agent, next)));
   const setUser = (next: Record<string, unknown>) => ctx.onGraphChange(withSettings(ctx.graph, replaceKeys(ctx.graph.settings, keys.user, pickKeys(next, keys.user))));

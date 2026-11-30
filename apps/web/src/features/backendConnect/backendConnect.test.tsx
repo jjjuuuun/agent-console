@@ -204,3 +204,56 @@ describe("공급자 밖(사용량 화면 단독 사용)", () => {
     expect(screen.getByTestId("probe").textContent).toBe("true/true");
   });
 });
+
+describe("기본 실행 백엔드로 쓰기", () => {
+  const open = async () => {
+    fireEvent.click(await button());
+    return screen.findByRole("dialog", { name: "백엔드 연결" }, LONG);
+  };
+
+  it("기본이 없을 때 준비된(ok) 카드에만 단추가 보이고, 누르면 agent_defaults.backend를 저장하고 [기본] 칩이 붙으며 단추가 사라진다", async () => {
+    const fake = mount();
+    const dialog = await open();
+    const use = await within(dialog).findByTestId("use-default-backend-be-1", {}, LONG);
+    expect(use.textContent).toBe("이 백엔드를 기본 실행 백엔드로 쓰기");
+    expect(within(dialog).queryByTestId("use-default-backend-be-2")).toBeNull();
+    // 자동 지정 없음: 누르기 전에는 저장하지 않았다
+    expect(fake.rest.putSettingsVersioned).not.toHaveBeenCalled();
+    fireEvent.click(use);
+    await waitFor(() => expect(fake.rest.putSettingsVersioned).toHaveBeenCalledTimes(1), LONG);
+    expect(fake.rest.putSettingsVersioned.mock.calls[0]?.[0]).toMatchObject({ agent_defaults: { backend: "be-1" } });
+    await waitFor(() => expect(within(dialog).queryByTestId("use-default-backend-be-1")).toBeNull(), LONG);
+    expect(within(dialog).getByTestId("backend-readiness-be-1").textContent).toContain("기본");
+    expect(await screen.findByText("기본 실행 백엔드를 지정했습니다.", {}, LONG)).toBeTruthy();
+  });
+
+  it("기본이 이미 있으면 단추가 없다(기존 [기본] 칩만)", async () => {
+    const fake = createFakeClients({
+      listBackends: vi.fn(async () => [capable("be-1", "백엔드 하나"), capable("be-2", "백엔드 둘")]),
+      listBackendStatuses: vi.fn(async () => [status("be-1", "ok", "준비 끝"), status("be-2", "ok", "준비 끝")]),
+    });
+    fake.rest.getSettingsVersioned.mockImplementation(async () => ({ value: { agent_defaults: { backend: "be-2" } }, version_hash: "h" }));
+    mountApp(fake.clients, "/usage");
+    const dialog = await open();
+    await within(dialog).findByTestId("backend-readiness-be-2", {}, LONG);
+    expect(within(dialog).queryByTestId("use-default-backend-be-1")).toBeNull();
+    expect(within(dialog).queryByTestId("use-default-backend-be-2")).toBeNull();
+    expect(within(dialog).getByTestId("backend-readiness-be-2").textContent).toContain("기본");
+  });
+
+  it("준비되지 않은(error) 백엔드뿐이면 단추가 없다", async () => {
+    mount({ listBackendStatuses: vi.fn(async () => [status("be-1", "error", "로그인 필요"), status("be-2", "error", "로그인 필요")]) });
+    const dialog = await open();
+    await within(dialog).findByTestId("backend-readiness-be-1", {}, LONG);
+    expect(within(dialog).queryByTestId("use-default-backend-be-1")).toBeNull();
+  });
+
+  it("저장이 실패하면 오류 알림을 보이고 칩은 붙지 않는다", async () => {
+    const fake = mount();
+    fake.rest.putSettingsVersioned.mockImplementation(async () => { throw new Error("boom"); });
+    const dialog = await open();
+    fireEvent.click(await within(dialog).findByTestId("use-default-backend-be-1", {}, LONG));
+    expect(await screen.findByText("기본 실행 백엔드를 저장하지 못했습니다.", {}, LONG)).toBeTruthy();
+    expect(within(dialog).queryByTestId("use-default-backend-be-1")).not.toBeNull();
+  });
+});

@@ -8,6 +8,34 @@ their own versions and changelogs, listed at the end of each release.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-30
+
+A patch release for the web app. Signing in from the **Backend connection** dialog now leads straight to a filled
+model field. The server, the `agent-console` command and the web app all report version 1.1.2. The server API and the
+API contracts are unchanged (0.16.1).
+
+### Fixed
+
+- **Empty model field after signing in**: signing in and passing the connection test in the **Backend connection**
+  dialog did not fill the model field, because no execution backend was chosen yet. A ready backend now shows
+  **Use as default backend** when no default is set. In the dialog the click saves it as the default in
+  *Settings › Agent defaults › Execution backend*; on the *Agent defaults* settings card it fills the draft, which you
+  save as usual. Nothing is set until you click, and the button goes away once a default exists.
+- **No hint when the model list can't load**: when no execution backend applies (none on the form and none inherited),
+  the model field now says so and offers **Choose backend**, which moves focus to the execution backend field.
+
+### Changed
+
+- **Execution backend next to the model**: in the agent editor, the team node panel, team settings and
+  *Settings › Agent defaults*, the execution backend field now sits right above the model field. The model list follows
+  the backend chosen in the form, even before you save.
+- **Inherited backend shown**: when the execution backend is left empty, the field shows the backend it inherits and
+  the settings layer it comes from, as in *Inherited: Claude Agent SDK (from …)*.
+
+### Package changelogs
+
+- Apps: [server](apps/server/CHANGELOG.md), [CLI](apps/cli/CHANGELOG.md)
+
 ## [1.1.1] - 2026-11-28
 
 A patch release with two fixes. The server, the `agent-console` command and the web app all report version 1.1.1. The
@@ -313,7 +341,8 @@ as `folder`; `log_projects`, `uses` and `import_mode` are dropped on save. The `
 - Apps: [server](apps/server/CHANGELOG.md), [CLI](apps/cli/CHANGELOG.md)
 - Every other package under `packages/` keeps a `CHANGELOG.md` next to its README.
 
-[Unreleased]: https://github.com/jjjuuuun/agent-console/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/jjjuuuun/agent-console/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/jjjuuuun/agent-console/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/jjjuuuun/agent-console/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/jjjuuuun/agent-console/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/jjjuuuun/agent-console/releases/tag/v1.0.0

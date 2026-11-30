@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ModelInfo } from "@agent-console/contracts";
+import { Button } from "@agent-console/ui";
 import type { SchemaFormWidgetProps } from "@agent-console/schema-form";
 import { useAppMessages } from "../../app/appMessages";
 import { useBackendConnectMessages } from "../backendConnect";
@@ -19,6 +20,11 @@ export interface ModelOptions {
   failedNote: string;
   /** 모델 목록을 읽은 백엔드 id. 있으면 칸 아래에 조회 상태 줄을 그린다 */
   backendId?: string | null;
+  /** 유효 백엔드가 없을 때 칸 아래에 보일 안내 */
+  noBackendNote?: string;
+  /** 안내 옆 링크 글자. 누르면 `onChooseBackend`(같은 폼의 실행 백엔드 칸으로 초점) */
+  chooseBackendLabel?: string;
+  onChooseBackend?: (() => void) | undefined;
   /** 옵션 끝에 붙는 출처 표시(예: "설정"). 빈 문자열이면 붙이지 않는다 */
   sourceLabel?: (model: ModelInfo) => string;
   /** 출처 표시의 툴팁(`title`) */
@@ -27,9 +33,9 @@ export interface ModelOptions {
 
 /**
  * 모델 칸 위젯 옵션(`ui:options`): 고른 백엔드의 합친 모델 목록, 출처 표시, 직접 입력·실패 문구.
- * 에이전트 설정 폼과 공통 설정(에이전트 기본값) 폼이 같이 쓴다. 백엔드를 못 정했으면 목록이 비고 상태 줄도 없다.
+ * 에이전트 설정 폼과 공통 설정(에이전트 기본값) 폼이 같이 쓴다. 백엔드를 못 정했으면 목록이 비고, 상태 줄 대신 "실행 백엔드를 고르세요" 안내와 링크가 나온다.
  */
-export function useModelFieldOptions(backendId: string | null): ModelOptions {
+export function useModelFieldOptions(backendId: string | null, onChooseBackend?: () => void): ModelOptions {
   const app = useAppMessages();
   const t = useLibraryMessages();
   const bc = useBackendConnectMessages();
@@ -44,7 +50,10 @@ export function useModelFieldOptions(backendId: string | null): ModelOptions {
     emptyLabel: app.settings.unset,
     customLabel: t.agentForm.customModel,
     failedNote: t.agentForm.modelsFailed,
-  }), [data, isError, backendId, bc, app, t]);
+    noBackendNote: t.agentForm.noBackend,
+    chooseBackendLabel: t.agentForm.chooseBackend,
+    onChooseBackend,
+  }), [data, isError, backendId, bc, app, t, onChooseBackend]);
 }
 
 const sourceText = (pick: (k: "config" | "discovered") => string) => (model: ModelInfo) => modelSources(model).map(pick).join(" / ");
@@ -104,7 +113,16 @@ export function ModelWidget({ id, value, onChange, onBlur, label, disabled, read
         />
       ) : null}
       {opts.failed ? <span className="app-muted lib-field-note">{opts.failedNote}</span> : null}
-      {opts.backendId == null ? null : (
+      {opts.backendId == null || opts.backendId === "" ? (
+        opts.noBackendNote === undefined ? null : (
+          <span className="lib-model-status app-muted lib-field-note" data-testid="model-no-backend">
+            {opts.noBackendNote}{" "}
+            {opts.onChooseBackend === undefined ? null : (
+              <Button variant="ghost" size="sm" onClick={opts.onChooseBackend} data-testid="model-choose-backend">{opts.chooseBackendLabel}</Button>
+            )}
+          </span>
+        )
+      ) : (
         <span className="lib-model-status">
           <ModelCatalogStatus backendId={opts.backendId} />
         </span>

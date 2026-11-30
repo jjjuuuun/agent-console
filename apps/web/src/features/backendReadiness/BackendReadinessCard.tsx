@@ -22,6 +22,8 @@ export interface BackendReadinessCardProps {
   onAction?: ((action: ReadinessAction) => void) | undefined;
   /** 카드 제목 바로 옆에 끼울 요소(예: [기본] 칩). 없으면 제목만 */
   titleExtra?: ReactNode;
+  /** 결과 블록 아래에 끼울 요소(예: [기본으로 쓰기] 단추). 없으면 아무것도 그리지 않는다 */
+  extra?: ReactNode;
   /** 카드 맨 아래에 끼울 요소(예: 모델 줄). 없으면 아무것도 그리지 않는다 */
   footer?: ReactNode;
 }
@@ -30,7 +32,7 @@ export interface BackendReadinessCardProps {
  * 실행 백엔드 한 줄 카드(설정). 상태 줄·해결 버튼·[연결 테스트]·결과 블록.
  * 표현 컴포넌트다: 상태 이름은 비교하지 않고 톤 표와 서버가 준 문구만 쓴다.
  */
-export function BackendReadinessCard({ descriptor, readiness, probe, onRecheck, rechecking = false, nowMs, onAction, titleExtra, footer }: BackendReadinessCardProps) {
+export function BackendReadinessCard({ descriptor, readiness, probe, onRecheck, rechecking = false, nowMs, onAction, titleExtra, extra, footer }: BackendReadinessCardProps) {
   const fmt = useFormat();
   const render = useServerRender();
   const m = useAppMessages();
@@ -108,6 +110,7 @@ export function BackendReadinessCard({ descriptor, readiness, probe, onRecheck, 
       <div aria-live="polite">
         <ProbeResultBlock probe={probe} nowMs={nowMs} />
       </div>
+      {extra === undefined || extra === null ? null : extra}
       {footer === undefined || footer === null ? null : footer}
     </section>
   );

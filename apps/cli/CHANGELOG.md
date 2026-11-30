@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [1.1.2] - 2026-11-30
+
+- Display version 1.1.2; `agent-console --version` prints `agent-console 1.1.2`. `serve` runs server 1.1.2 (the
+  dependency range `agent-console-server>=1.0,<2` is unchanged). No command or option changes.
+
 ## [1.1.1] - 2026-11-28
 
 - Display version 1.1.1; `agent-console --version` prints `agent-console 1.1.1`. `serve` runs server 1.1.1 (the

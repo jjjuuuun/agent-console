@@ -1,22 +1,28 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router";
-import type { BackendDescriptor } from "@agent-console/contracts";
+import type { BackendDescriptor, BackendReadiness } from "@agent-console/contracts";
 import { Banner, Button } from "@agent-console/ui";
 import { useAppMessages } from "../../app/appMessages";
 import { useDescribeError } from "../../app/errors";
 import { useNow } from "../../app/useNow";
 import { useBackendLogin } from "../backendLogin";
 import { BackendReadinessCard } from "./BackendReadinessCard";
-import { useBackendProbe, useBackendReadiness } from "./hooks";
+import { useBackendProbe, useBackendReadiness, type ProbeView } from "./hooks";
 import { LoginSuccessProbe } from "./LoginSuccessProbe";
 import { readinessShownBackends } from "./shown";
 
 /** 준비 상태 섹션 제목의 앵커 id. 주소 해시 `#<섹션>/backend-readiness`로 오면 이 제목으로 스크롤하고 초점을 준다. */
 export const BACKEND_READINESS_ANCHOR = "backend-readiness";
 
-function ConnectedCard({ descriptor, ...rest }: { descriptor: BackendDescriptor } & Omit<React.ComponentProps<typeof BackendReadinessCard>, "descriptor" | "probe">) {
+/** 카드 하나의 점검 상태(준비 상태 + 이 화면의 연결 테스트). `extra`가 이 값으로 그릴 요소를 정한다. */
+export interface CardState {
+  readiness: BackendReadiness | undefined;
+  probe: ProbeView;
+}
+
+function ConnectedCard({ descriptor, renderExtra, ...rest }: { descriptor: BackendDescriptor; renderExtra?: ((state: CardState) => ReactNode) | undefined } & Omit<React.ComponentProps<typeof BackendReadinessCard>, "descriptor" | "probe" | "extra">) {
   const probe = useBackendProbe(descriptor);
-  return <BackendReadinessCard descriptor={descriptor} probe={probe} {...rest} />;
+  return <BackendReadinessCard descriptor={descriptor} probe={probe} extra={renderExtra?.({ readiness: rest.readiness, probe })} {...rest} />;
 }
 
 export interface BackendReadinessSectionProps {
@@ -27,6 +33,8 @@ export interface BackendReadinessSectionProps {
   defaultBackendId?: string | undefined;
   /** 카드 제목 옆에 끼울 요소 */
   titleExtra?: (backend: BackendDescriptor) => ReactNode;
+  /** 결과 블록 아래에 끼울 요소(카드 상태를 받는다). 예: 로그인·연결 테스트 성공 뒤 [기본으로 쓰기] */
+  extra?: (backend: BackendDescriptor, state: CardState) => ReactNode;
   /** 카드 맨 아래에 끼울 요소. 아무것도 돌려주지 않으면 카드 높이는 그대로 */
   footer?: (backend: BackendDescriptor) => ReactNode;
 }
@@ -35,7 +43,7 @@ export interface BackendReadinessSectionProps {
  * 설정 › 실행 백엔드: 백엔드마다 인증·준비 상태 카드. 상태 점검 능력이 있는 백엔드만 그린다.
  * 상태 API가 없으면(모듈 꺼짐) 아무것도 그리지 않는다.
  */
-export function BackendReadinessSection({ backends, heading = "shown", defaultBackendId, titleExtra, footer }: BackendReadinessSectionProps) {
+export function BackendReadinessSection({ backends, heading = "shown", defaultBackendId, titleExtra, extra, footer }: BackendReadinessSectionProps) {
   const describeError = useDescribeError();
   const m = useAppMessages();
   const t = m.backendReadiness;
@@ -82,6 +90,7 @@ export function BackendReadinessSection({ backends, heading = "shown", defaultBa
           onRecheck={() => void recheck(b.id)}
           onAction={(action) => login.run(b.id, action)}
           titleExtra={titleExtra?.(b)}
+          renderExtra={extra === undefined ? undefined : (state) => extra(b, state)}
           footer={footer?.(b)}
         />
       ))}

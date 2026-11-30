@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [1.1.2] - 2026-11-30
+
+- Raised the display version to 1.1.2 (`project.version`). `server_version` in `/health`, `/bootstrap` and
+  `/server-info` and the OpenAPI `info.version` still come from the installed metadata. No API, setting or bundled
+  module changes; this release only changes the web app.
+
 ## [1.1.1] - 2026-11-28
 
 - Raised the display version to 1.1.1 (`project.version`). `server_version` in `/health`, `/bootstrap` and
