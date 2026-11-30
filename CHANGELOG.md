@@ -23,14 +23,16 @@ API contracts are unchanged (0.16.1).
   save as usual. Nothing is set until you click, and the button goes away once a default exists.
 - **No hint when the model list can't load**: when no execution backend applies (none on the form and none inherited),
   the model field now says so and offers **Choose backend**, which moves focus to the execution backend field.
+- **Korean text on English screens**: the team settings panel showed edge kind and delegation names in Korean, and the
+  test backend's connection test result was not translated. Both now follow the screen language.
 
 ### Changed
 
 - **Execution backend next to the model**: in the agent editor, the team node panel, team settings and
   *Settings › Agent defaults*, the execution backend field now sits right above the model field. The model list follows
   the backend chosen in the form, even before you save.
-- **Inherited backend shown**: when the execution backend is left empty, the field shows the backend it inherits and
-  the settings layer it comes from, as in *Inherited: Claude Agent SDK (from …)*.
+- **Inherited backend shown**: when the execution backend is left empty on a form, the field shows the backend that
+  applies, marked *Inherited from* the settings layer it comes from.
 
 ### Package changelogs
 
